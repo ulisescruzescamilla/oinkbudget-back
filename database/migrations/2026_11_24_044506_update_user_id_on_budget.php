@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('budgets', function (Blueprint $table) {
+            $table->dropIndex('budgets_client_id_unique');
             $table->dropColumn('client_id');
             $table->foreignId('user_id')->nullable();
         });
