@@ -41,6 +41,16 @@ it('returns the authenticated user', function () {
         ->assertJsonMissingPath('password');
 });
 
+it('returns the authenticated user via the api guard', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user, 'api')
+        ->getJson('/api/me')
+        ->assertOk()
+        ->assertJsonPath('id', $user->id)
+        ->assertJsonMissingPath('password');
+});
+
 it('requires a token for protected endpoints', function () {
     $this->getJson('/api/me')->assertUnauthorized();
 });

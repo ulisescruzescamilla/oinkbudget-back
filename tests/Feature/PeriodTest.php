@@ -2,9 +2,15 @@
 
 use App\Models\Budget;
 use App\Models\Period;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
 
 it('returns all periods ordered by most recent start date', function () {
     Period::factory()->create(['start_date' => '2026-01-01', 'end_date' => '2026-01-31']);
@@ -142,4 +148,14 @@ it('lists the budgets of a period', function () {
 
     expect($period->budgets)->toHaveCount(2)
         ->and($period->budgets->first()->period->is($period))->toBeTrue();
+});
+
+it('requires authentication for period endpoints', function () {
+    auth()->forgetGuards();
+    $period = Period::factory()->create();
+
+    $this->getJson('/api/periods')->assertUnauthorized();
+    $this->postJson('/api/periods', [])->assertUnauthorized();
+    $this->putJson("/api/periods/{$period->id}", [])->assertUnauthorized();
+    $this->deleteJson("/api/periods/{$period->id}")->assertUnauthorized();
 });

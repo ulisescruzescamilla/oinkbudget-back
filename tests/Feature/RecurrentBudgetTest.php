@@ -1,9 +1,15 @@
 <?php
 
 use App\Models\RecurrentBudget;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
 
 it('returns all recurrent budgets', function () {
     RecurrentBudget::factory()->count(3)->create();
@@ -163,4 +169,14 @@ it('soft deletes a recurrent budget', function () {
 it('returns not found when deleting a missing recurrent budget', function () {
     $this->deleteJson('/api/recurrent-budgets/999')
         ->assertNotFound();
+});
+
+it('requires authentication for recurrent budget endpoints', function () {
+    auth()->forgetGuards();
+    $recurrentBudget = RecurrentBudget::factory()->create();
+
+    $this->getJson('/api/recurrent-budgets')->assertUnauthorized();
+    $this->postJson('/api/recurrent-budgets', [])->assertUnauthorized();
+    $this->putJson("/api/recurrent-budgets/{$recurrentBudget->id}", [])->assertUnauthorized();
+    $this->deleteJson("/api/recurrent-budgets/{$recurrentBudget->id}")->assertUnauthorized();
 });

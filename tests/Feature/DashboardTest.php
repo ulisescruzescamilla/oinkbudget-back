@@ -90,3 +90,9 @@ test('dashboard totals exclude soft deleted expenses', function () {
     expect((float) $response->json('total_expense_today'))->toBe(100.0)
         ->and((float) collect($response->json('trend'))->last()['v'])->toBe(100.0);
 });
+
+test('dashboard requires authentication', function () {
+    auth()->forgetGuards();
+
+    $this->getJson('/api/dashboard')->assertUnauthorized();
+});

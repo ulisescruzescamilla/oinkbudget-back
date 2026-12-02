@@ -268,3 +268,11 @@ it('only soft deletes the income or expense that belongs to the deleted balance'
     $this->assertNotSoftDeleted('incomes', ['id' => $keptId]);
     expect(Income::query()->findOrFail($keptId)->balance)->not->toBeNull();
 });
+
+it('requires authentication for balance endpoints', function () {
+    auth()->forgetGuards();
+    $balance = Balance::factory()->create();
+
+    $this->getJson('/api/balances')->assertUnauthorized();
+    $this->deleteJson("/api/balances/{$balance->id}")->assertUnauthorized();
+});

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BalanceTypeEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -17,6 +18,7 @@ class Category extends Model
         'type',
         'color',
         'icon_code',
+        'user_id',
     ];
 
     protected $hidden = [
@@ -32,6 +34,11 @@ class Category extends Model
         return [
             'type' => BalanceTypeEnum::class,
         ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function budgets(): HasMany
