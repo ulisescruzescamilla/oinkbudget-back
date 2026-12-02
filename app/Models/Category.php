@@ -33,6 +33,7 @@ class Category extends Model
     {
         return [
             'type' => BalanceTypeEnum::class,
+            'user_id' => 'integer',
         ];
     }
 
