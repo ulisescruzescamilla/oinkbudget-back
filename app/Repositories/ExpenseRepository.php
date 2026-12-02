@@ -61,7 +61,7 @@ class ExpenseRepository
      *
      * @return array<int, float>
      */
-    public function last7Days(): array
+    public function last7Days(int $userId): array
     {
         // calc period of dates
         $startDate = now()->subDays(6)->startOfDay();
@@ -70,6 +70,7 @@ class ExpenseRepository
 
         // create an array of total expenses by date ['2026-01-01' => 120, ...]
         $totalsByDate = Expense::query()
+            ->whereHas('account', fn ($query) => $query->where('user_id', $userId))
             ->selectRaw('DATE(created_at) as date, SUM(amount) as total')
             ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('date')
@@ -138,17 +139,19 @@ class ExpenseRepository
         });
     }
 
-    public function getExpenseToday(): float
+    public function getExpenseToday(int $userId): float
     {
-        return Expense::whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])
+        return (float) Expense::query()
+            ->whereHas('account', fn ($query) => $query->where('user_id', $userId))
+            ->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])
             ->sum('amount');
     }
 
-    public function getExpensePercentage(): float
+    public function getExpensePercentage(int $userId): float
     {
-        $totalExpenseToday = $this->getExpenseToday();
+        $totalExpenseToday = $this->getExpenseToday($userId);
 
-        $dailyLimit = $this->budgetRepository->getDailyLimit();
+        $dailyLimit = $this->budgetRepository->getDailyLimit($userId);
 
         if (! $totalExpenseToday || ! $dailyLimit) {
             return 0;

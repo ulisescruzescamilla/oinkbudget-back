@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\AccountTypeEnum;
 use App\Models\Account;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -23,6 +24,7 @@ class AccountFactory extends Factory
             'type' => fake()->randomElement(AccountTypeEnum::values()),
             'amount' => fake()->randomFloat(2, 0, 10000),
             'hidden' => false,
+            'user_id' => User::factory(),
         ];
     }
 }

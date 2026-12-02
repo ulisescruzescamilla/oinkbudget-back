@@ -5,10 +5,16 @@ use App\Models\Balance;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
 
 it('returns only today balances by default', function () {
     Balance::factory()->count(3)->create(['created_at' => Carbon::today()]);

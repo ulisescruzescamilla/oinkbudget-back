@@ -9,9 +9,9 @@ final readonly class BudgetData
         public ?float $max_limit,
         public float $expense_amount,
         public ?int $percentage_value,
+        public int $user_id,
         public ?int $category_id = null,
         public ?int $period_id = null,
-        public ?string $client_id = null,
     ) {}
 
     public static function fromValidated(array $data): self
@@ -23,7 +23,7 @@ final readonly class BudgetData
             percentage_value: isset($data['percentage_value']) ? (int) $data['percentage_value'] : null,
             category_id: isset($data['category_id']) ? (int) $data['category_id'] : null,
             period_id: isset($data['period_id']) ? (int) $data['period_id'] : null,
-            client_id: $data['client_id'] ?? null,
+            user_id: (int) $data['user_id'],
         );
     }
 
@@ -39,7 +39,7 @@ final readonly class BudgetData
             'percentage_value' => $this->percentage_value,
             'category_id' => $this->category_id,
             'period_id' => $this->period_id,
-            'client_id' => $this->client_id,
+            'user_id' => $this->user_id,
         ];
     }
 }

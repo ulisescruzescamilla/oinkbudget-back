@@ -27,15 +27,17 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        $totalExpenseToday = $this->expenseRepository->getExpenseToday();
+        $userId = $request->user()->id;
 
-        $lastMoves = $this->balanceRepository->lastMoves();
+        $totalExpenseToday = $this->expenseRepository->getExpenseToday($userId);
 
-        $dailyLimit = $this->budgetRepository->getDailyLimit();
+        $lastMoves = $this->balanceRepository->lastMoves($userId);
 
-        $dailyPct = $this->expenseRepository->getExpensePercentage();
+        $dailyLimit = $this->budgetRepository->getDailyLimit($userId);
 
-        $last7Days = $this->expenseRepository->last7Days();
+        $dailyPct = $this->expenseRepository->getExpensePercentage($userId);
+
+        $last7Days = $this->expenseRepository->last7Days($userId);
 
         return response()->json([
             'trend' => $last7Days,

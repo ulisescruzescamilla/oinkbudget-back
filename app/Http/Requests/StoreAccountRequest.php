@@ -12,7 +12,12 @@ class StoreAccountRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['user_id' => $this->user()?->id]);
     }
 
     /**
@@ -27,7 +32,7 @@ class StoreAccountRequest extends FormRequest
             'type' => 'string|in:cash,debit_card,credit_card,investment,bank|required',
             'amount' => 'numeric|required',
             'hidden' => 'boolean|required',
-            'client_id' => 'sometimes|nullable|uuid',
+            'user_id' => 'required|integer|exists:users,id',
         ];
     }
 }

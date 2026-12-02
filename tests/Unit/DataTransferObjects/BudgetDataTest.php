@@ -8,6 +8,7 @@ it('maps validated data to typed properties', function () {
         'max_limit' => '500.5',
         'percentage_value' => '50',
         'category_id' => 1,
+        'user_id' => 1,
     ]);
 
     expect($data->name)->toBe('Groceries')
@@ -15,24 +16,25 @@ it('maps validated data to typed properties', function () {
         ->and($data->expense_amount)->toBe(0.0)
         ->and($data->percentage_value)->toBe(50)
         ->and($data->category_id)->toBe(1)
-        ->and($data->client_id)->toBeNull();
+        ->and($data->user_id)->toBe(1);
 });
 
-it('maps a provided client_id', function () {
+it('maps a provided user_id', function () {
     $data = BudgetData::fromValidated([
         'name' => 'Groceries',
         'max_limit' => 500,
-        'client_id' => '9f6a6f2e-1c9a-4c2e-8f0a-1a2b3c4d5e6f',
+        'user_id' => '42',
     ]);
 
-    expect($data->client_id)->toBe('9f6a6f2e-1c9a-4c2e-8f0a-1a2b3c4d5e6f')
-        ->and($data->toArray()['client_id'])->toBe('9f6a6f2e-1c9a-4c2e-8f0a-1a2b3c4d5e6f');
+    expect($data->user_id)->toBe(42)
+        ->and($data->toArray()['user_id'])->toBe(42);
 });
 
 it('defaults expense_amount to 0 when absent', function () {
     $data = BudgetData::fromValidated([
         'name' => 'Groceries',
         'max_limit' => 500,
+        'user_id' => 1,
     ]);
 
     expect($data->expense_amount)->toBe(0.0)
@@ -44,6 +46,7 @@ it('ignores a legacy is_recurrent key in the payload', function () {
     $data = BudgetData::fromValidated([
         'name' => 'Groceries',
         'max_limit' => 500,
+        'user_id' => 1,
         'is_recurrent' => true,
     ]);
 
@@ -54,6 +57,7 @@ it('converts back to an array matching Budget::$fillable', function () {
     $data = BudgetData::fromValidated([
         'name' => 'Groceries',
         'max_limit' => 500,
+        'user_id' => 1,
     ]);
 
     expect($data->toArray())->toBe([
@@ -63,6 +67,6 @@ it('converts back to an array matching Budget::$fillable', function () {
         'percentage_value' => null,
         'category_id' => null,
         'period_id' => null,
-        'client_id' => null,
+        'user_id' => 1,
     ]);
 });

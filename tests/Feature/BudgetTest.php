@@ -3,13 +3,18 @@
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Period;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
+
 it('returns all budgets', function () {
-    Budget::factory()->count(3)->create();
+    Budget::factory()->count(3)->create(['user_id' => $this->user->id]);
 
     $this->getJson('/api/budgets')
         ->assertOk()
@@ -30,18 +35,25 @@ it('creates a budget', function () {
     ]);
 });
 
-it('returns the existing budget when client_id is duplicated', function () {
-    $data = Budget::factory()->make()->toArray();
-    $data['client_id'] = (string) Str::uuid();
+it('assigns the authenticated user to a new budget', function () {
+    $response = $this->postJson('/api/budgets', Budget::factory()->make()->toArray())
+        ->assertCreated();
 
-    $firstResponse = $this->postJson('/api/budgets', $data)->assertCreated();
-    $secondResponse = $this->postJson('/api/budgets', $data)->assertCreated();
+    expect($response->json('user_id'))->toBe($this->user->id);
 
-    $firstId = json_decode($firstResponse->getContent(), true)['id'];
-    $secondId = json_decode($secondResponse->getContent(), true)['id'];
+    $this->assertDatabaseHas('budgets', [
+        'id' => $response->json('id'),
+        'user_id' => $this->user->id,
+    ]);
+});
 
-    expect($secondId)->toBe($firstId);
-    $this->assertDatabaseCount('budgets', 1);
+it('ignores a user_id supplied by the client', function () {
+    $otherUser = User::factory()->create();
+    $data = Budget::factory()->make(['user_id' => $otherUser->id])->toArray();
+
+    $response = $this->postJson('/api/budgets', $data)->assertCreated();
+
+    expect($response->json('user_id'))->toBe($this->user->id);
 });
 
 it('validates required fields on store', function () {
@@ -59,7 +71,7 @@ it('validates percentage_value is between 0 and 100', function () {
 });
 
 it('updates a budget', function () {
-    $budget = Budget::factory()->create();
+    $budget = Budget::factory()->create(['user_id' => $this->user->id]);
 
     $data = [
         'max_limit' => 2000.00,
@@ -74,7 +86,7 @@ it('updates a budget', function () {
 });
 
 it('deletes a budget', function () {
-    $budget = Budget::factory()->create();
+    $budget = Budget::factory()->create(['user_id' => $this->user->id]);
 
     $this->deleteJson("/api/budgets/{$budget->id}")->assertNoContent();
 
@@ -126,7 +138,7 @@ it('creates a budget without a category', function () {
 });
 
 it('updates a budget category', function () {
-    $budget = Budget::factory()->create();
+    $budget = Budget::factory()->create(['user_id' => $this->user->id]);
     $category = Category::factory()->create();
 
     $data = [
@@ -167,7 +179,7 @@ it('validates period_id must exist in periods table', function () {
 });
 
 it('updates a budget period', function () {
-    $budget = Budget::factory()->create();
+    $budget = Budget::factory()->create(['user_id' => $this->user->id]);
     $period = Period::factory()->create();
 
     $this->putJson("/api/budgets/{$budget->id}", [
@@ -183,9 +195,9 @@ it('updates a budget period', function () {
 
 it('returns only the budgets of the given period', function () {
     $period = Period::factory()->create();
-    Budget::factory()->count(2)->create(['period_id' => $period->id]);
-    Budget::factory()->create(['period_id' => Period::factory()]);
-    Budget::factory()->create(['period_id' => null]);
+    Budget::factory()->count(2)->create(['period_id' => $period->id, 'user_id' => $this->user->id]);
+    Budget::factory()->create(['period_id' => Period::factory(), 'user_id' => $this->user->id]);
+    Budget::factory()->create(['period_id' => null, 'user_id' => $this->user->id]);
 
     $this->getJson("/api/budgets?period_id={$period->id}")
         ->assertOk()
@@ -198,4 +210,53 @@ it('validates period_id must exist when filtering budgets', function () {
     $this->getJson('/api/budgets?period_id=9999')
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['period_id']);
+});
+
+it('requires authentication for budget endpoints', function () {
+    auth()->forgetGuards();
+    $budget = Budget::factory()->create();
+
+    $this->getJson('/api/budgets')->assertUnauthorized();
+    $this->postJson('/api/budgets', [])->assertUnauthorized();
+    $this->putJson("/api/budgets/{$budget->id}", [])->assertUnauthorized();
+    $this->deleteJson("/api/budgets/{$budget->id}")->assertUnauthorized();
+});
+
+it('does not list budgets from other users', function () {
+    Budget::factory()->create(['user_id' => $this->user->id, 'name' => 'Mine']);
+    Budget::factory()->create(['name' => 'Other']);
+
+    $this->getJson('/api/budgets')
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonFragment(['name' => 'Mine'])
+        ->assertJsonMissing(['name' => 'Other']);
+});
+
+it('does not list other users budgets when filtering by period', function () {
+    $period = Period::factory()->create();
+    Budget::factory()->create(['user_id' => $this->user->id, 'period_id' => $period->id, 'name' => 'Mine']);
+    Budget::factory()->create(['period_id' => $period->id, 'name' => 'Other']);
+
+    $this->getJson("/api/budgets?period_id={$period->id}")
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonFragment(['name' => 'Mine'])
+        ->assertJsonMissing(['name' => 'Other']);
+});
+
+it('forbids updating another user budget', function () {
+    $budget = Budget::factory()->create();
+
+    $this->putJson("/api/budgets/{$budget->id}", [
+        'max_limit' => 1000,
+        'expense_amount' => 0,
+        'percentage_value' => 10,
+    ])->assertForbidden();
+});
+
+it('forbids deleting another user budget', function () {
+    $budget = Budget::factory()->create();
+
+    $this->deleteJson("/api/budgets/{$budget->id}")->assertForbidden();
 });

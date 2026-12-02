@@ -11,6 +11,7 @@ use App\Models\Budget;
 use App\Repositories\BudgetRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class BudgetController extends Controller
 {
@@ -18,10 +19,12 @@ class BudgetController extends Controller
 
     public function index(IndexBudgetRequest $request): JsonResponse
     {
+        $userId = $request->user()->id;
+
         if ($request->filled('period_id')) {
-            $response = $this->budgetRepository->filterByPeriod((int) $request->input('period_id'));
+            $response = $this->budgetRepository->filterByPeriod((int) $request->input('period_id'), $userId);
         } else {
-            $response = $this->budgetRepository->get();
+            $response = $this->budgetRepository->get($userId);
         }
 
         return response()->json($response);
@@ -36,6 +39,8 @@ class BudgetController extends Controller
 
     public function update(UpdateBudgetRequest $request, Budget $budget): JsonResponse
     {
+        Gate::authorize('update', $budget);
+
         $budget = $this->budgetRepository->update($budget, BudgetUpdateData::fromValidated($request->validated()));
 
         return response()->json($budget);
@@ -43,6 +48,8 @@ class BudgetController extends Controller
 
     public function destroy(Budget $budget): Response
     {
+        Gate::authorize('delete', $budget);
+
         $this->budgetRepository->delete($budget);
 
         return response()->noContent();

@@ -64,10 +64,12 @@ class BalanceRepository
             ->get();
     }
 
-    public function lastMoves(int $limit = 10): Collection
+    public function lastMoves(int $userId, int $limit = 10): Collection
     {
         return Balance::query()
             ->with('account')
+            ->where('account_id', '!=', null)
+            ->whereHas('account', fn ($query) => $query->where('user_id', $userId))
             ->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')

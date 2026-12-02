@@ -4,13 +4,14 @@ namespace App\Repositories;
 
 use App\DataTransferObjects\AccountData;
 use App\Models\Account;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AccountRepository
 {
-    public function get()
+    public function get(int $userId): Collection
     {
-        return Account::query()->get();
+        return Account::query()->where('user_id', $userId)->get();
     }
 
     public function transfer(Account $accountFrom, Account $accountTo, float $amount): void
@@ -44,14 +45,6 @@ class AccountRepository
 
     public function store(AccountData $data): Account
     {
-        if ($data->client_id) {
-            $existing = Account::query()->where('client_id', $data->client_id)->first();
-
-            if ($existing) {
-                return $existing;
-            }
-        }
-
         return Account::query()->create($data->toArray());
     }
 
@@ -74,9 +67,10 @@ class AccountRepository
         return $account->fresh();
     }
 
-    public function amountAvailable(): float
+    public function amountAvailable(int $userId): float
     {
-        return Account::query()
+        return (float) Account::query()
+            ->where('user_id', $userId)
             ->where('hidden', false)
             ->sum('amount');
     }
