@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreBudgetRequest extends FormRequest
 {
@@ -12,7 +13,12 @@ class StoreBudgetRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['user_id' => $this->user()?->id]);
     }
 
     /**
@@ -29,7 +35,7 @@ class StoreBudgetRequest extends FormRequest
             'expense_amount' => 'required|numeric|min:0',
             'category_id' => 'nullable|integer|exists:categories,id',
             'period_id' => 'nullable|integer|exists:periods,id',
-            'client_id' => 'sometimes|nullable|uuid',
+            'user_id' => 'required|integer|exists:users,id',
         ];
     }
 }

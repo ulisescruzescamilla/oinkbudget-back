@@ -17,8 +17,13 @@ class Budget extends Model
         'percentage_value',
         'category_id',
         'period_id',
-        'client_id',
+        'user_id',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function category(): BelongsTo
     {

@@ -9,15 +9,17 @@ use App\Http\Requests\UpdateAccountRequest;
 use App\Models\Account;
 use App\Repositories\AccountRepository;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class AccountController extends Controller
 {
     public function __construct(private readonly AccountRepository $accountRepository) {}
 
-    public function index()
+    public function index(Request $request): JsonResponse
     {
-        $accounts = $this->accountRepository->get();
+        $accounts = $this->accountRepository->get($request->user()->id);
 
         return response()->json($accounts, 200);
     }
@@ -31,6 +33,8 @@ class AccountController extends Controller
 
     public function update(UpdateAccountRequest $request, Account $account): JsonResponse
     {
+        Gate::authorize('update', $account);
+
         $account = $this->accountRepository->update($account, AccountData::fromValidated($request->validated()));
 
         return response()->json($account);
@@ -38,8 +42,12 @@ class AccountController extends Controller
 
     public function transfer(TransferAccountRequest $request): JsonResponse
     {
-        $accountFrom = Account::query()->findOrFail($request->integer('account_from'));
-        $accountTo = Account::query()->findOrFail($request->integer('account_to'));
+        $accountFrom = Account::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($request->integer('account_from'));
+        $accountTo = Account::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($request->integer('account_to'));
 
         $this->accountRepository->transfer($accountFrom, $accountTo, $request->float('amount'));
 
@@ -48,14 +56,22 @@ class AccountController extends Controller
 
     public function destroy(Account $account): Response
     {
+        Gate::authorize('delete', $account);
+
         $this->accountRepository->delete($account);
 
         return response()->noContent();
     }
 
-    public function restore(int $id): JsonResponse
+    public function restore(Request $request, int $id): JsonResponse
     {
-        $account = Account::query()->withTrashed()->findOrFail($id);
+        $account = Account::query()
+            ->withTrashed()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($id);
+
+        Gate::authorize('restore', $account);
+
         $account = $this->accountRepository->restore($account);
 
         return response()->json($account);

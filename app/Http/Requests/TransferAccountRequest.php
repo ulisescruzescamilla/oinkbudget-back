@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TransferAccountRequest extends FormRequest
 {
@@ -22,9 +23,11 @@ class TransferAccountRequest extends FormRequest
      */
     public function rules(): array
     {
+        $ownedAccount = Rule::exists('accounts', 'id')->where('user_id', $this->user()?->id);
+
         return [
-            'account_from' => 'required|numeric|exists:accounts,id',
-            'account_to' => 'required|numeric|different:account_from|exists:accounts,id',
+            'account_from' => ['required', 'numeric', $ownedAccount],
+            'account_to' => ['required', 'numeric', 'different:account_from', $ownedAccount],
             'amount' => 'required|numeric|min:1',
         ];
     }

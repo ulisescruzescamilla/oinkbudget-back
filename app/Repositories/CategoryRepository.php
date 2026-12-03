@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 class CategoryRepository
 {
-    public function get(): Collection
+    public function get(int $userId): Collection
     {
-        return Category::query()->get();
+        return Category::query()->where('user_id', $userId)->get();
     }
 
     public function store(CategoryData $data): Category

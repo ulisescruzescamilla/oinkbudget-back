@@ -16,7 +16,7 @@ class StoreCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
     }
 
     /**
@@ -27,6 +27,8 @@ class StoreCategoryRequest extends FormRequest
         if (is_string($this->input('name'))) {
             $this->merge(['name' => trim($this->input('name'))]);
         }
+
+        $this->merge(['user_id' => $this->user()?->id]);
     }
 
     /**
@@ -37,10 +39,11 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', new UniqueCaseInsensitive(Category::class, 'name', 'Ya existe una categoría con ese nombre.')],
+            'name' => ['required', 'string', 'max:255', new UniqueCaseInsensitive(Category::class, 'name', 'Ya existe una categoría con ese nombre.', where: ['user_id' => $this->user()?->id])],
             'type' => ['required', 'string', Rule::enum(BalanceTypeEnum::class)],
             'color' => ['sometimes', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'icon_code' => 'sometimes|string|max:10',
+            'user_id' => ['required', 'integer', 'exists:users,id'],
         ];
     }
 

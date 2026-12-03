@@ -16,7 +16,7 @@ class UpdateCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
     }
 
     /**
@@ -37,7 +37,7 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255', new UniqueCaseInsensitive(Category::class, 'name', 'Ya existe una categoría con ese nombre.', ignore: $this->route('category'))],
+            'name' => ['sometimes', 'string', 'max:255', new UniqueCaseInsensitive(Category::class, 'name', 'Ya existe una categoría con ese nombre.', ignore: $this->route('category'), where: ['user_id' => $this->user()?->id])],
             'type' => ['sometimes', 'string', Rule::enum(BalanceTypeEnum::class)],
             'color' => ['sometimes', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'icon_code' => 'sometimes|string|max:10',

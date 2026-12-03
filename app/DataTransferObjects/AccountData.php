@@ -11,7 +11,7 @@ final readonly class AccountData
         public AccountTypeEnum $type,
         public float $amount,
         public bool $hidden,
-        public ?string $client_id = null,
+        public int $user_id
     ) {}
 
     public static function fromValidated(array $data): self
@@ -21,7 +21,7 @@ final readonly class AccountData
             type: AccountTypeEnum::from($data['type']),
             amount: (float) $data['amount'],
             hidden: (bool) $data['hidden'],
-            client_id: $data['client_id'] ?? null,
+            user_id: (int) $data['user_id'],
         );
     }
 
@@ -35,7 +35,7 @@ final readonly class AccountData
             'type' => $this->type->value,
             'amount' => $this->amount,
             'hidden' => $this->hidden,
-            'client_id' => $this->client_id,
+            'user_id' => $this->user_id,
         ];
     }
 }

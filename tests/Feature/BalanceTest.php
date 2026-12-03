@@ -5,10 +5,16 @@ use App\Models\Balance;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
 
 it('returns only today balances by default', function () {
     Balance::factory()->count(3)->create(['created_at' => Carbon::today()]);
@@ -261,4 +267,12 @@ it('only soft deletes the income or expense that belongs to the deleted balance'
     $this->assertSoftDeleted('incomes', ['id' => $deletedId]);
     $this->assertNotSoftDeleted('incomes', ['id' => $keptId]);
     expect(Income::query()->findOrFail($keptId)->balance)->not->toBeNull();
+});
+
+it('requires authentication for balance endpoints', function () {
+    auth()->forgetGuards();
+    $balance = Balance::factory()->create();
+
+    $this->getJson('/api/balances')->assertUnauthorized();
+    $this->deleteJson("/api/balances/{$balance->id}")->assertUnauthorized();
 });

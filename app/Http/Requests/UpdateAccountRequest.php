@@ -12,7 +12,12 @@ class UpdateAccountRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['user_id' => $this->user()?->id]);
     }
 
     /**
@@ -27,6 +32,7 @@ class UpdateAccountRequest extends FormRequest
             'type' => ['required', 'string', 'in:cash,debit_card,credit_card,investment,bank'],
             'amount' => ['required', 'numeric'],
             'hidden' => ['required', 'boolean'],
+            'user_id' => ['required', 'integer', 'exists:users,id'],
         ];
     }
 }

@@ -15,12 +15,14 @@ class UniqueCaseInsensitive implements ValidationRule
 {
     /**
      * @param  class-string<Model>  $model
+     * @param  array<string, mixed>  $where
      */
     public function __construct(
         private string $model,
         private string $column,
         private string $message,
         private ?Model $ignore = null,
+        private array $where = [],
     ) {}
 
     /**
@@ -36,6 +38,7 @@ class UniqueCaseInsensitive implements ValidationRule
 
         $isTaken = $this->model::query()
             ->whereRaw("LOWER({$this->column}) = LOWER(?)", [$value])
+            ->where($this->where)
             ->when($this->ignore, fn ($query) => $query->whereKeyNot($this->ignore->getKey()))
             ->exists();
 

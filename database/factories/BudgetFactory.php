@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Budget;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,6 +25,7 @@ class BudgetFactory extends Factory
             'expense_amount' => fake()->randomFloat(2, 0, 1000),
             'percentage_value' => fake()->numberBetween(1, 100),
             'category_id' => Category::factory(),
+            'user_id' => User::factory(),
         ];
     }
 }

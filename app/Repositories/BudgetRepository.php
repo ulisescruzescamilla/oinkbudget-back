@@ -17,32 +17,28 @@ class BudgetRepository
         private readonly BudgetLimitCalculator $limitCalculator,
     ) {}
 
-    public function get(): Collection
+    public function get(int $userId): Collection
     {
         // TODO sort
-        return Budget::query()->with('category')->get();
+        return Budget::query()->with('category')->where('user_id', $userId)->get();
     }
 
-    public function filterByPeriod(int $periodId): Collection
+    public function filterByPeriod(int $periodId, int $userId): Collection
     {
         // TODO sort
-        return Budget::query()->with('category')->where('period_id', $periodId)->get();
+        return Budget::query()
+            ->with('category')
+            ->where('user_id', $userId)
+            ->where('period_id', $periodId)
+            ->get();
     }
 
     public function store(BudgetData $data): Budget
     {
-        if ($data->client_id) {
-            $existing = Budget::query()->where('client_id', $data->client_id)->first();
-
-            if ($existing) {
-                return $existing;
-            }
-        }
-
         $limits = $this->limitCalculator->calculate(
             $data->max_limit,
             $data->percentage_value,
-            $this->accountRepository->amountAvailable(),
+            $this->accountRepository->amountAvailable($data->user_id),
         );
 
         return Budget::query()->create([...$data->toArray(), ...$limits]);
@@ -58,7 +54,7 @@ class BudgetRepository
                 ...$this->limitCalculator->calculate(
                     $data->max_limit,
                     $data->percentage_value,
-                    $this->accountRepository->amountAvailable(),
+                    $this->accountRepository->amountAvailable($budget->user_id),
                 ),
             ];
         }
@@ -84,7 +80,7 @@ class BudgetRepository
     /**
      * Average daily limit of the budgets that belong to the active period.
      */
-    public function getDailyLimit(): float
+    public function getDailyLimit(int $userId): float
     {
         $period = Period::query()->where('is_active', true)->first();
 
@@ -98,6 +94,8 @@ class BudgetRepository
             return 0;
         }
 
-        return round($period->budgets()->sum('max_limit') / $daysInPeriod, 2);
+        $total = (float) $period->budgets()->where('user_id', $userId)->sum('max_limit');
+
+        return round($total / $daysInPeriod, 2);
     }
 }

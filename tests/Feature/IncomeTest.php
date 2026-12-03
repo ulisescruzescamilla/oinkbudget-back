@@ -4,10 +4,16 @@ use App\Models\Account;
 use App\Models\Balance;
 use App\Models\Category;
 use App\Models\Income;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'api');
+});
 
 it('returns all incomes', function () {
     Income::factory()->count(3)->create();
@@ -382,4 +388,14 @@ it('rejects an expense category on an income', function () {
         'account_id' => $account->id,
         'category_id' => $category->id,
     ])->assertUnprocessable()->assertJsonValidationErrors(['category_id']);
+});
+
+it('requires authentication for income endpoints', function () {
+    auth()->forgetGuards();
+    $income = Income::factory()->create();
+
+    $this->getJson('/api/incomes')->assertUnauthorized();
+    $this->postJson('/api/incomes', [])->assertUnauthorized();
+    $this->putJson("/api/incomes/{$income->id}", [])->assertUnauthorized();
+    $this->deleteJson("/api/incomes/{$income->id}")->assertUnauthorized();
 });
