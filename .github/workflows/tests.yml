@@ -49,6 +49,9 @@ jobs:
       - name: Generate Application Key
         run: php artisan key:generate
 
+      - name: Generate JWT Secret
+        run: php artisan jwt:secret --force
+
       - name: Build Assets
         run: npm run build
 
