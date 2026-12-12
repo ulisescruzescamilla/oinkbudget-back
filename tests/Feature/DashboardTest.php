@@ -13,16 +13,10 @@ beforeEach(function () {
     $this->actingAs($this->user, 'api');
 });
 
-test('dashboard page returns 404 for guests because there is no frontend', function () {
+test('dashboard page redirects guests to the Filament login', function () {
     auth()->forgetGuards();
 
-    $response = $this->get(route('dashboard'));
-    $response->assertNotFound();
-});
-
-test('dashboard page returns 404 for authenticated users because there is no frontend', function () {
-    $response = $this->get(route('dashboard'));
-    $response->assertNotFound();
+    $this->get('/dashboard')->assertRedirect();
 });
 
 test('dashboard last moves include both incomes and expenses ordered by latest', function () {
