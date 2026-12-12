@@ -132,9 +132,13 @@ class ExpenseRepository
     public function delete(Expense $expense): void
     {
         DB::transaction(function () use ($expense) {
+            $budget = $expense->budget;
+            $budget->expense_amount = round($budget->expense_amount - $expense->amount, 2);
+            $budget->save();
+
             $this->accountRepository->deposit($expense->account_id, (float) $expense->amount);
 
-            $expense->balance()?->delete();
+            $expense->balance?->delete();
             $expense->delete();
         });
     }

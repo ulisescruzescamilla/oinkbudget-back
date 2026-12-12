@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureFilamentDateFormats();
     }
 
     /**
@@ -46,5 +49,21 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Display dates in Filament using the formats defined in config/app.php.
+     */
+    protected function configureFilamentDateFormats(): void
+    {
+        DateTimePicker::configureUsing(fn (DateTimePicker $picker) => $picker
+            ->native(false)
+            ->seconds(false)
+            ->defaultDateDisplayFormat(fn (): string => config('app.date_format'))
+            ->defaultDateTimeDisplayFormat(fn (): string => config('app.datetime_format')));
+
+        Table::configureUsing(fn (Table $table) => $table
+            ->defaultDateDisplayFormat(fn (): string => config('app.date_format'))
+            ->defaultDateTimeDisplayFormat(fn (): string => config('app.datetime_format')));
     }
 }
