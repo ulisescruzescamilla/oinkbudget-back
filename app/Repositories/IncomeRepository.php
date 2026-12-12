@@ -86,7 +86,7 @@ class IncomeRepository
         DB::transaction(function () use ($income) {
             $this->accountRepository->withdraw($income->account_id, (float) $income->amount);
 
-            $income->balance()?->delete();
+            $income->balance?->delete();
             $income->delete();
         });
     }

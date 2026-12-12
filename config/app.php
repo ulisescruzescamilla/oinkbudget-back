@@ -80,6 +80,20 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Display Date Formats
+    |--------------------------------------------------------------------------
+    |
+    | PHP date formats used to display dates in the dashboard (Filament date
+    | pickers, table columns and labels). Stored values are not affected.
+    |
+    */
+
+    'date_format' => env('APP_DATE_FORMAT', 'd/m/Y'),
+
+    'datetime_format' => env('APP_DATETIME_FORMAT', 'd/m/Y H:i'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
