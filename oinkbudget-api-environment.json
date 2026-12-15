@@ -1,0 +1,10 @@
+{
+  "id": "oinkbudget-api-env-1",
+  "name": "Oink Budget API Environment",
+  "schema": "https://schema.getpostman.com/json/collection/2.1.0/env.json",
+  "values": {
+    "base_url": "http://localhost:8000",
+    "access_token": ""
+  },
+  "timestamp": 1736236800
+}

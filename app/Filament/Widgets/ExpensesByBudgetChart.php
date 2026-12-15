@@ -2,40 +2,41 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Widgets\Concerns\InteractsWithPeriodFilter;
 use App\Models\Budget;
-use App\Models\Period;
 use Filament\Widgets\ChartWidget;
 
 class ExpensesByBudgetChart extends ChartWidget
 {
+    use InteractsWithPeriodFilter;
+
     protected static ?int $sort = 2;
 
     protected ?string $heading = 'Expenses by budget';
 
-    protected ?string $description = 'Spent vs. available in each budget of the current period';
-
     protected int|string|array $columnSpan = 'full';
 
     protected ?string $maxHeight = '320px';
+
+    public function getDescription(): ?string
+    {
+        return $this->isTodaySelected()
+            ? "Today's spending vs. available in each budget"
+            : 'Spent vs. available in each budget of the selected period';
+    }
 
     /**
      * @return array{datasets: array<int, array<string, mixed>>, labels: array<int, string>}
      */
     protected function getData(): array
     {
-        $period = Period::query()->where('is_active', true)->first();
-
-        $budgets = Budget::query()
-            ->where('user_id', (int) filament()->auth()->id())
-            ->where('period_id', $period?->id)
-            ->orderBy('name')
-            ->get();
+        $budgets = $this->getFilteredBudgets();
 
         return [
             'datasets' => [
                 [
                     'label' => 'Spent',
-                    'data' => $budgets->map(fn (Budget $budget): float => (float) $budget->expense_amount)->all(),
+                    'data' => $budgets->map(fn (Budget $budget): float => (float) $budget->spent)->all(),
                     'backgroundColor' => '#ef4444',
                 ],
                 [
