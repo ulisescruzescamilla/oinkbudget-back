@@ -1,0 +1,1986 @@
+{
+  "info": {
+    "_postman_id": "oinkbudget-api-collection-1",
+    "name": "Oink Budget API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "api": "https://api.oinkbudget.com",
+    "exporter_version": "2.1.0",
+    "color": "blue"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user@example.com\",\n    \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Login Successful",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// Extract token from response",
+                      "pm.response.json().access_token && pm.environment.set('access_token', pm.response.json().access_token);",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            },
+            {
+              "status": "401",
+              "name": "Unauthorized - Invalid Credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 401', function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Logout Successful",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('message is set', function () {",
+                      "    pm.response.to.have.property('message', 'Successfully logged out');",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "refresh"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Token Refreshed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.response.json().access_token && pm.environment.set('access_token', pm.response.json().access_token);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "User Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Checking Account\",\n    \"type\": \"bank\",\n    \"amount\": 5000.00,\n    \"hidden\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Account Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('account name is set', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Checking Account');",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/accounts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Accounts Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Checking\",\n    \"type\": \"bank\",\n    \"amount\": 5500.00,\n    \"hidden\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Account Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('name updated', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Updated Checking');",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/accounts/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Account Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Transfer Between Accounts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"account_from\": 1,\n    \"account_to\": 2,\n    \"amount\": 100.50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts/transfer",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts",
+                "transfer"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Transfer Completed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Restore Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts/1/restore",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "accounts",
+                ":id",
+                "restore"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Account Restored",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('account restored', function () {",
+                      "    pm.response.json().trashed && pm.response.json().trashed === false;",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Budgets",
+      "item": [
+        {
+          "name": "Create Budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Monthly Budget\",\n    \"max_limit\": 3000.00,\n    \"percentage_value\": 80,\n    \"expense_amount\": 0.00,\n    \"category_id\": 1,\n    \"period_id\": 1,\n    \"user_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/budgets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "budgets"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Budget Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('budget name is set', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Monthly Budget');",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Budgets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/budgets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "budgets"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Budgets Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Budget",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Monthly Budget\",\n    \"max_limit\": 3500.00,\n    \"percentage_value\": 85,\n    \"expense_amount\": 0.00,\n    \"category_id\": 1,\n    \"period_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/budgets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "budgets",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Budget Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('budget name updated', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Updated Monthly Budget');",
+                      "});"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Budget",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/budgets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "budgets",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Budget Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "Create Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 45.99,\n    \"description\": \"Groceries at supermarket\",\n    \"budget_id\": 1,\n    \"account_id\": 1,\n    \"category_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/expenses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Expense Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('expense description is set', function () {",
+                      "    pm.response.json().description && pm.expect(pm.response.json().description).to.equal('Groceries at supermarket');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Expenses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/expenses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Expenses Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Expense",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 55.99,\n    \"description\": \"Updated groceries\",\n    \"budget_id\": 1,\n    \"account_id\": 1,\n    \"category_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/expenses/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "expenses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Expense Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('expense description updated', function () {",
+                      "    pm.response.json().description && pm.expect(pm.response.json().description).to.equal('Updated groceries');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Expense",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/expenses/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "expenses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Expense Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Incomes",
+      "item": [
+        {
+          "name": "Create Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 2000.00,\n    \"description\": \"Salary November\",\n    \"account_id\": 1,\n    \"category_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/incomes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incomes"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Income Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('income description is set', function () {",
+                      "    pm.response.json().description && pm.expect(pm.response.json().description).to.equal('Salary November');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Incomes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/incomes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incomes"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Incomes Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Income",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 2500.00,\n    \"description\": \"Updated salary\",\n    \"account_id\": 1,\n    \"category_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/incomes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incomes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Income Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('income description updated', function () {",
+                      "    pm.response.json().description && pm.expect(pm.response.json().description).to.equal('Updated salary');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Income",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/incomes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incomes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Income Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Food\",\n    \"type\": \"expense\",\n    \"color\": \"#FF5722\",\n    \"icon_code\": \"food\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Category Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('category name is set', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Food');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Categories Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Food\",\n    \"type\": \"expense\",\n    \"color\": \"#FF5722\",\n    \"icon_code\": \"food\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Category Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('category name updated', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Updated Food');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Category Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recurrent Budgets",
+      "item": [
+        {
+          "name": "Create Recurrent Budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Rent\",\n    \"color\": \"#8C6DE2\",\n    \"icon_code\": \"home\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/recurrent-budgets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "recurrent-budgets"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Recurrent Budget Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('recurrent budget name is set', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Rent');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Recurrent Budgets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/recurrent-budgets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "recurrent-budgets"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Recurrent Budgets Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Recurrent Budget",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Rent\",\n    \"color\": \"#8C6DE2\",\n    \"icon_code\": \"home\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/recurrent-budgets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "recurrent-budgets",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Recurrent Budget Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('recurrent budget name updated', function () {",
+                      "    pm.response.json().name && pm.expect(pm.response.json().name).to.equal('Updated Rent');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Recurrent Budget",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/recurrent-budgets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "recurrent-budgets",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Recurrent Budget Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Periods",
+      "item": [
+        {
+          "name": "Create Period",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_date\": \"2024-01-01\",\n    \"end_date\": \"2024-12-31\",\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/periods",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "periods"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "201",
+              "name": "Period Created",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      ");",
+                      "",
+                      "pm.test('period start date is set', function () {",
+                      "    pm.response.json().start_date && pm.expect(pm.response.json().start_date).to.equal('2024-01-01');",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Get Periods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/periods",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "periods"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Periods Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Update Period",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"start_date\": \"2024-01-01\",\n    \"end_date\": \"2024-12-31\",\n    \"is_active\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/periods/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "periods",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Period Updated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('period is_active updated', function () {",
+                      "    pm.response.json().is_active && pm.expect(pm.response.json().is_active).to.equal(false);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Period",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/periods/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "periods",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Period Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Dashboard Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('trend is array', function () {",
+                      "    Array.isArray(pm.response.json().trend);",
+                      ");",
+                      "",
+                      "pm.test('daily_limit is number', function () {",
+                      "    typeof pm.response.json().daily_limit === 'number';",
+                      ");",
+                      "",
+                      "pm.test('percentage_expense_today is number', function () {",
+                      "    typeof pm.response.json().percentage_expense_today === 'number';",
+                      ");",
+                      "",
+                      "pm.test('total_expense_today is number', function () {",
+                      "    typeof pm.response.json().total_expense_today === 'number';",
+                      ");",
+                      "",
+                      "pm.test('last_moves is array', function () {",
+                      "    Array.isArray(pm.response.json().last_moves);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Balances",
+      "item": [
+        {
+          "name": "Get Balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/balances",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "balances"
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "200",
+              "name": "Balances Retrieved",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      ");",
+                      "",
+                      "pm.test('response is array', function () {",
+                      "    Array.isArray(pm.response.json()) && pm.expect(pm.response.json().length).to.be.at least(1);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        },
+        {
+          "name": "Delete Balance",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/balances/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "balances",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "id": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "status": "204",
+              "name": "Balance Deleted",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('status code is 204', function () {",
+                      "    pm.response.to.have.status(204);",
+                      ");"
+                    ],
+                    "test": []
+                  }
+                }
+              ],
+              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/example.response.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
