@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use App\DataTransferObjects\BalanceData;
 use App\Models\Balance;
-use Carbon\Carbon;
+use App\Models\Period;
 use Illuminate\Database\Eloquent\Collection;
 
 class BalanceRepository
@@ -34,13 +34,13 @@ class BalanceRepository
      * groups by calendar day itself, anchored to its own display timezone.
      * Do not reintroduce a hardcoded display-timezone conversion here.
      */
-    public function groupByDate(Carbon $startDate, Carbon $endDate): \Illuminate\Support\Collection
+    public function groupByDate(?int $periodId = null): \Illuminate\Support\Collection
     {
+        $period = $periodId ? Period::query()->findOrFail($periodId) : null;
+
         // today query by default
-        if (! $startDate || ! $endDate) {
-            $startDate = Carbon::now()->startOfDay();
-            $endDate = Carbon::now()->endOfDay();
-        }
+        $startDate = ($period?->start_date ?? now())->copy()->startOfDay();
+        $endDate = ($period?->end_date ?? now())->copy()->endOfDay();
 
         $collection = Balance::query()
             ->with('account')
@@ -54,14 +54,23 @@ class BalanceRepository
 
     }
 
-    public function filterByDate(string $startDate, string $endDate, string $order = 'desc'): Collection
+    /**
+     * Balances created between the first and last day of the period, both included.
+     */
+    public function filterByPeriod(int $periodId, ?string $type, string $order = 'desc'): Collection
     {
-        return Balance::query()
+        $period = Period::query()->findOrFail($periodId);
+
+        $query = Balance::query()
             ->with('account')
-            ->whereDate('created_at', '>=', $startDate)
-            ->whereDate('created_at', '<=', $endDate)
-            ->orderBy('created_at', $order)
-            ->get();
+            ->whereDate('created_at', '>=', $period->start_date->toDateString())
+            ->whereDate('created_at', '<=', $period->end_date->toDateString());
+
+        if ($type && $type !== 'all') {
+            $query->where('type', $type);
+        }
+
+        return $query->orderBy('created_at', $order)->get();
     }
 
     public function lastMoves(int $userId, int $limit = 10): Collection
