@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends BaseController
 {
@@ -31,7 +32,11 @@ class AuthController extends BaseController
 
     public function refresh(): JsonResponse
     {
-        return $this->respondWithToken(auth('api')->refresh());
+        try {
+            return $this->respondWithToken(auth('api')->refresh());
+        } catch (JWTException) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
     }
 
     protected function respondWithToken(string $token): JsonResponse
