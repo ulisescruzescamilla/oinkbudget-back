@@ -78,3 +78,33 @@ it('refreshes a token', function () {
     expect($response->json('access_token'))->toBeString()
         ->and($response->json('access_token'))->not->toBe($token);
 });
+
+it('refreshes a token that has expired but is inside the refresh window', function () {
+    $user = User::factory()->create();
+    $token = auth('api')->login($user);
+    auth()->forgetGuards();
+
+    $this->travel(config('jwt.ttl') + 5)->minutes();
+
+    $response = $this->withToken($token)->postJson('/api/refresh')->assertOk();
+
+    expect($response->json('access_token'))->toBeString()->not->toBe($token);
+});
+
+it('rejects a refresh past the refresh window', function () {
+    $user = User::factory()->create();
+    $token = auth('api')->login($user);
+    auth()->forgetGuards();
+
+    $this->travel(config('jwt.refresh_ttl') + 5)->minutes();
+
+    $this->withToken($token)->postJson('/api/refresh')->assertUnauthorized();
+});
+
+it('rejects a refresh with an invalid token', function () {
+    $this->withToken('not-a-token')->postJson('/api/refresh')->assertUnauthorized();
+});
+
+it('rejects a refresh without a token', function () {
+    $this->postJson('/api/refresh')->assertUnauthorized();
+});

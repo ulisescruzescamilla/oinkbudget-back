@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\BalanceTypeEnum;
 use App\Models\Account;
 use App\Models\Balance;
+use App\Models\Period;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,5 +22,19 @@ class BalanceFactory extends Factory
             'account_name' => fake()->word(),
             'account_id' => Account::factory(),
         ];
+    }
+
+    /**
+     * Link the balance to the period and date it at a random moment inside the period.
+     */
+    public function forPeriod(Period $period): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'period_id' => $period->id,
+            'created_at' => fake()->dateTimeBetween(
+                $period->start_date->startOfDay(),
+                $period->end_date->endOfDay(),
+            ),
+        ]);
     }
 }

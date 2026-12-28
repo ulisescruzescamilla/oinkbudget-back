@@ -73,3 +73,13 @@ test('localDev seeder can be run twice without duplicating data', function () {
     expect(User::query()->count())->toBe(1)
         ->and(Expense::query()->count())->toBe(96);
 });
+
+test('localDev seeder balances can be retrieved by period', function () {
+    $this->artisan('db:seed', ['--class' => 'localDev'])->assertSuccessful();
+
+    $this->actingAs(User::query()->where('email', 'admin@example.com')->sole(), 'api');
+
+    Period::all()->each(fn (Period $period) => $this->getJson("/api/balances?period_id={$period->id}")
+        ->assertOk()
+        ->assertJsonCount(34));
+});
