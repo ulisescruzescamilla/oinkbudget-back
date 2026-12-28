@@ -18,6 +18,7 @@ class Balance extends Model
         'type',
         'account_name',
         'account_id',
+        'period_id',
         'balanceable_type',
         'balanceable_id',
         'created_at',
@@ -39,6 +40,11 @@ class Balance extends Model
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(Period::class);
     }
 
     public function balanceable(): MorphTo

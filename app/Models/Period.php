@@ -21,6 +21,11 @@ class Period extends Model
         return $this->hasMany(Budget::class);
     }
 
+    public function balances(): HasMany
+    {
+        return $this->hasMany(Balance::class);
+    }
+
     protected function casts(): array
     {
         return [
