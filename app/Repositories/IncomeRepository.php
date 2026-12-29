@@ -15,7 +15,7 @@ class IncomeRepository
         private readonly AccountRepository $accountRepository,
     ) {}
 
-    public function store(IncomeData $data): Income
+    public function store(IncomeData $data, ?int $periodId = null): Income
     {
         if ($data->client_id) {
             $existing = Income::query()->where('client_id', $data->client_id)->first();
@@ -25,7 +25,7 @@ class IncomeRepository
             }
         }
 
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $periodId) {
             $income = Income::query()->create($data->toArray());
             $this->accountRepository->deposit($income->account_id, $data->amount);
 
@@ -40,6 +40,7 @@ class IncomeRepository
                 balanceable_type: $income::class,
                 balanceable_id: $income->id,
                 created_at: $data->created_at,
+                period_id: $periodId,
             );
 
             $this->balanceRepository->store($balanceData);
