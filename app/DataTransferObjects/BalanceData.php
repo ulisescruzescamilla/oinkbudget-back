@@ -16,6 +16,7 @@ final readonly class BalanceData
         public ?string $balanceable_type = null,
         public ?int $balanceable_id = null,
         public ?string $created_at = null,
+        public ?int $period_id = null,
     ) {}
 
     public static function fromValidated(array $data): self
@@ -29,6 +30,7 @@ final readonly class BalanceData
             balanceable_type: $data['balanceable_type'] ?? null,
             balanceable_id: isset($data['balanceable_id']) ? (int) $data['balanceable_id'] : null,
             created_at: $data['created_at'] ?? null,
+            period_id: isset($data['period_id']) ? (int) $data['period_id'] : null,
         );
     }
 
@@ -49,6 +51,10 @@ final readonly class BalanceData
 
         if ($this->created_at !== null) {
             $data['created_at'] = Carbon::parse($this->created_at)->utc();
+        }
+
+        if ($this->period_id !== null) {
+            $data['period_id'] = $this->period_id;
         }
 
         return $data;

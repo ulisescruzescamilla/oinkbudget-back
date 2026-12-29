@@ -9,6 +9,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\RecurrentBudgetController;
+use App\Http\Controllers\WizardBudgetController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:api')->group(function () {
@@ -49,6 +50,9 @@ Route::middleware('auth:api')->group(function () {
     Route::post('recurrent-budgets', [RecurrentBudgetController::class, 'store']);
     Route::put('recurrent-budgets/{recurrentBudget}', [RecurrentBudgetController::class, 'update']);
     Route::delete('recurrent-budgets/{recurrentBudget}', [RecurrentBudgetController::class, 'destroy']);
+
+    // Wizard
+    Route::post('wizard-budget', [WizardBudgetController::class, 'store']);
 
     // Periods
     Route::get('periods', [PeriodController::class, 'index']);
